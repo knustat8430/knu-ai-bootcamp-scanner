@@ -8,46 +8,80 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
+:root {
+    --blue: #003876;
+    --orange: #F58220;
+    --background: #f1f5f9;
+    --text: #1e293b;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    color: #1e293b;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, "Malgun Gothic", sans-serif;
 }
 
 header {
-    background: #003876;
+    background: var(--blue);
     color: white;
-    padding: 25px 15px;
     text-align: center;
-    border-bottom: 5px solid #F58220;
+    padding: 20px 12px;
+    border-bottom: 5px solid var(--orange);
 }
 
 header h1 {
+    margin: 8px 0;
     font-size: 24px;
-    margin: 10px 0;
 }
 
 header p {
-    font-size: 14px;
     margin: 5px;
+    font-size: 13px;
 }
 
 main {
-    max-width: 550px;
-    margin: 20px auto;
-    padding: 15px;
+    max-width: 620px;
+    margin: 15px auto;
+    padding: 12px;
 }
 
 .card {
     background: white;
     border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 4px 15px #00000015;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+.connection {
+    padding: 12px;
+    border-radius: 10px;
+    background: #fef3c7;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.course {
+    margin-top: 15px;
+    text-align: center;
+    line-height: 1.8;
+}
+
+.course-name {
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--blue);
+}
+
+.course-date {
+    font-size: 14px;
+    color: #64748b;
 }
 
 #reader {
@@ -56,57 +90,178 @@ main {
     border-radius: 12px;
 }
 
-button {
+select {
     width: 100%;
-    padding: 15px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
     margin-top: 12px;
-    border: none;
-    border-radius: 10px;
-    font-size: 17px;
+}
+
+button {
+    padding: 14px 8px;
+    border: 0;
+    border-radius: 9px;
+    font-size: 15px;
     font-weight: bold;
     cursor: pointer;
 }
 
 button:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: default;
 }
 
 .start {
-    background: #003876;
+    background: var(--blue);
     color: white;
 }
 
 .stop {
-    background: #F58220;
+    background: var(--orange);
     color: white;
 }
 
 .close {
     background: #475569;
     color: white;
+    grid-column: span 2;
 }
 
-#connection, #result {
-    margin-bottom: 15px;
-    padding: 15px;
+.result {
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 16px;
     background: #e2e8f0;
-    border-radius: 10px;
+}
+
+.result-title {
     text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    white-space: pre-line;
     overflow-wrap: anywhere;
 }
 
-#result {
-    margin-top: 20px;
+.student {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.photo {
+    width: 110px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #e2e8f0;
+    border: 2px solid white;
+}
+
+.student-info {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.9;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.student-name {
+    font-size: 25px;
     font-weight: bold;
-    white-space: pre-line;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.stat {
+    text-align: center;
+    padding: 14px 5px;
+    border-radius: 10px;
+    background: #f1f5f9;
+}
+
+.stat span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 25px;
+    color: var(--blue);
+}
+
+.progress {
+    height: 16px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--blue);
+    transition: width 0.3s;
+}
+
+.rate {
+    text-align: center;
+    margin-top: 8px;
+    font-weight: bold;
 }
 
 footer {
     text-align: center;
     color: #64748b;
-    font-size: 12px;
-    padding: 20px;
+    font-size: 11px;
+    padding: 18px;
+}
+
+@media(max-width: 480px) {
+
+    header h1 {
+        font-size: 20px;
+    }
+
+    main {
+        margin: 5px auto;
+        padding: 8px;
+    }
+
+    .photo {
+        width: 90px;
+        height: 120px;
+    }
+
+    .student-name {
+        font-size: 22px;
+    }
+
+    .student-info {
+        font-size: 14px;
+    }
 }
 </style>
 </head>
@@ -120,32 +275,124 @@ footer {
 </header>
 
 <main>
+
 <div class="card">
 
-    <div id="connection">연결 상태 확인 중</div>
+    <div id="connection" class="connection">
+        연결 상태 확인 중
+    </div>
 
-    <div id="reader"></div>
-
-    <button id="startBtn" class="start"
-            onclick="startScanner()">
-        카메라 시작
-    </button>
-
-    <button id="stopBtn" class="stop"
-            onclick="stopScanner()" disabled>
-        카메라 중지
-    </button>
-
-    <button class="close"
-            onclick="closeScanner()">
-        스캐너 종료
-    </button>
-
-    <div id="result">
-        카메라 시작 버튼을 눌러주세요.
+    <div class="course">
+        <div id="courseName" class="course-name">
+            AI부트캠프
+        </div>
+        <div id="courseDate" class="course-date">
+            출석 기준일 확인 중
+        </div>
     </div>
 
 </div>
+
+<div class="card">
+
+    <select id="cameraSelect">
+        <option value="">기본 카메라</option>
+    </select>
+
+    <div id="reader"></div>
+
+    <div class="buttons">
+
+        <button id="startBtn" class="start"
+                onclick="startScanner()">
+            카메라 시작
+        </button>
+
+        <button id="stopBtn" class="stop"
+                onclick="stopScanner()" disabled>
+            카메라 중지
+        </button>
+
+        <button class="close"
+                onclick="closeScanner()">
+            스캐너 종료
+        </button>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div id="result" class="result">
+
+        <div id="resultTitle" class="result-title">
+            QR코드 인식 대기
+        </div>
+
+        <div id="studentBox" class="student hidden">
+
+            <img id="studentPhoto"
+                 class="photo hidden"
+                 alt="수강생 사진">
+
+            <div class="student-info">
+
+                <div id="studentName"
+                     class="student-name"></div>
+
+                <div>
+                    소속 : <span id="studentAffiliation"></span>
+                </div>
+
+                <div>
+                    학번 : <span id="studentNo"></span>
+                </div>
+
+                <div>
+                    출석 : <span id="studentTime"></span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="stats">
+
+        <div class="stat">
+            <span>전체 수강생</span>
+            <strong id="total">-</strong>
+        </div>
+
+        <div class="stat">
+            <span>출석</span>
+            <strong id="present">-</strong>
+        </div>
+
+        <div class="stat">
+            <span>미출석</span>
+            <strong id="absent">-</strong>
+        </div>
+
+    </div>
+
+    <div class="progress">
+        <div id="progressBar"
+             class="progress-bar"></div>
+    </div>
+
+    <div id="rate" class="rate">
+        출석률 확인 중
+    </div>
+
+</div>
+
 </main>
 
 <footer>
@@ -159,20 +406,25 @@ let scanner = null;
 let running = false;
 let scanBusy = false;
 let pendingTimer = null;
+let audioContext = null;
 
-const result = document.getElementById("result");
-const connection = document.getElementById("connection");
-const startBtn = document.getElementById("startBtn");
-const stopBtn = document.getElementById("stopBtn");
+let lastToken = "";
+let lastScanTime = 0;
+let connected = false;
 
-const params = new URLSearchParams(location.hash.slice(1));
+const $ = id => document.getElementById(id);
 
-const requestedOrigin = params.get("origin") || "";
+const params = new URLSearchParams(
+    location.hash.slice(1)
+);
+
 const session = params.get("session") || "";
+const requestedOrigin = params.get("origin") || "";
 
 let adminOrigin = "";
 
 try {
+
     const u = new URL(requestedOrigin);
 
     if (
@@ -180,53 +432,157 @@ try {
         (
             u.hostname === "script.google.com" ||
             u.hostname === "script.googleusercontent.com" ||
-            u.hostname.endsWith(".googleusercontent.com") ||
             u.hostname.endsWith("-script.googleusercontent.com")
         )
     ) {
         adminOrigin = u.origin;
     }
-} catch (e) {}
+
+} catch(e) {}
 
 const linked = Boolean(
     window.opener && adminOrigin && session
 );
 
-function showResult(message, type = "normal") {
+function send(type, data = {}) {
 
-    result.textContent = message;
-
-    const colors = {
-        normal: ["#e2e8f0", "#1e293b"],
-        success: ["#dcfce7", "#166534"],
-        warning: ["#fef3c7", "#92400e"],
-        error: ["#fee2e2", "#991b1b"]
-    };
-
-    const color = colors[type] || colors.normal;
-
-    result.style.background = color[0];
-    result.style.color = color[1];
-}
-
-if (linked) {
-
-    connection.textContent = "관리자 시스템 연결 확인 중";
-    connection.style.background = "#fef3c7";
+    if (!linked) return;
 
     window.opener.postMessage({
-        type: "KNU_SCANNER_READY",
-        session: session
+        type,
+        session,
+        ...data
     }, adminOrigin);
-
-} else {
-
-    connection.textContent = "독립 실행 · QR 인식 테스트 모드";
-    connection.style.background = "#fef3c7";
-
 }
 
-window.addEventListener("message", function(event) {
+function showResult(message, type = "normal") {
+
+    const colors = {
+        normal: ["#e2e8f0", "#1e293b", "#cbd5e1"],
+        success: ["#dcfce7", "#166534", "#86efac"],
+        warning: ["#fef3c7", "#92400e", "#fcd34d"],
+        error: ["#fee2e2", "#991b1b", "#fca5a5"]
+    };
+
+    const c = colors[type] || colors.normal;
+
+    $("result").style.background = c[0];
+    $("result").style.color = c[1];
+    $("result").style.borderColor = c[2];
+
+    $("resultTitle").textContent = message;
+}
+
+function clearStudent() {
+
+    $("studentBox").classList.add("hidden");
+
+    $("studentPhoto").removeAttribute("src");
+    $("studentPhoto").classList.add("hidden");
+
+    $("studentName").textContent = "";
+    $("studentAffiliation").textContent = "";
+    $("studentNo").textContent = "";
+    $("studentTime").textContent = "";
+}
+
+function showStudent(student, photo) {
+
+    if (!student) return;
+
+    $("studentBox").classList.remove("hidden");
+
+    $("studentName").textContent =
+        student.name || "";
+
+    $("studentAffiliation").textContent =
+        student.affiliation || "";
+
+    $("studentNo").textContent =
+        student.studentNo || "";
+
+    $("studentTime").textContent =
+        student.time || "";
+
+    if (
+        typeof photo === "string" &&
+        /^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(photo)
+    ) {
+
+        $("studentPhoto").src = photo;
+
+        $("studentPhoto").classList.remove("hidden");
+
+    } else {
+
+        $("studentPhoto").removeAttribute("src");
+
+        $("studentPhoto").classList.add("hidden");
+    }
+}
+
+function updateStats(stats) {
+
+    if (!stats) return;
+
+    const total = Number(stats.total) || 0;
+    const present = Number(stats.present) || 0;
+    const absent = Math.max(0, total - present);
+
+    const rate = total
+        ? Math.min(100, Math.max(0, present / total * 100))
+        : 0;
+
+    $("total").textContent = total;
+    $("present").textContent = present;
+    $("absent").textContent = absent;
+
+    $("rate").textContent =
+        "출석률 " + rate.toFixed(1) + "%";
+
+    $("progressBar").style.width = rate + "%";
+}
+
+function playSound(type) {
+
+    try {
+
+        if (!audioContext) return;
+
+        const notes =
+            type === "success" ? [880, 1175] :
+            type === "warning" ? [660, 660] :
+            [330, 220];
+
+        notes.forEach((frequency, i) => {
+
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            osc.type = "sine";
+            osc.frequency.value = frequency;
+
+            const t =
+                audioContext.currentTime + i * 0.16;
+
+            gain.gain.setValueAtTime(0.12, t);
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.001, t + 0.15
+            );
+
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+
+            osc.start(t);
+            osc.stop(t + 0.16);
+
+        });
+
+    } catch(e) {}
+}
+
+window.addEventListener("message", event => {
 
     if (!linked) return;
     if (event.origin !== adminOrigin) return;
@@ -238,10 +594,30 @@ window.addEventListener("message", function(event) {
 
     if (data.type === "KNU_SCANNER_ACK") {
 
-        connection.textContent = "관리자 시스템 연결 완료";
-        connection.style.background = "#dcfce7";
-        connection.style.color = "#166534";
+        connected = true;
 
+        $("connection").textContent =
+            "● 관리자 시스템 연결 완료";
+
+        $("connection").style.background = "#dcfce7";
+        $("connection").style.color = "#166534";
+
+        if (data.courseName) {
+            $("courseName").textContent =
+                data.courseName;
+        }
+
+        if (data.date) {
+            $("courseDate").textContent =
+                "출석 기준일 : " + data.date;
+        }
+
+        updateStats(data.stats);
+    }
+
+    if (data.type === "KNU_STATS_UPDATE") {
+
+        updateStats(data.stats);
     }
 
     if (data.type === "KNU_ATTENDANCE_RESULT") {
@@ -250,64 +626,166 @@ window.addEventListener("message", function(event) {
 
         clearTimeout(pendingTimer);
 
-        const status = data.status === "success"
-            ? "success"
-            : data.status === "duplicate"
-                ? "warning"
-                : "error";
+        clearStudent();
+
+        const type =
+            data.status === "success"
+                ? "success"
+                : data.status === "duplicate"
+                    ? "warning"
+                    : "error";
+
+        const title =
+            data.status === "success"
+                ? "✓ 출석 완료"
+                : data.status === "duplicate"
+                    ? "이미 출석 처리됨"
+                    : "출석 처리 오류";
 
         showResult(
-            String(data.message || "처리 결과 확인"),
-            status
+            data.student
+                ? title
+                : String(data.message || title),
+            type
         );
 
-        setTimeout(() => {
-            scanBusy = false;
+        if (data.student) {
 
-            if (running) {
-                showResult("다음 QR코드를 비춰주세요.");
-            }
+            showStudent(
+                data.student,
+                data.photo
+            );
+        }
 
-        }, 2000);
+        updateStats(data.stats);
+
+        playSound(type);
+
+        scanBusy = false;
     }
-
 });
+
+if (linked) {
+
+    $("connection").textContent =
+        "관리자 시스템 연결 확인 중";
+
+    send("KNU_SCANNER_READY");
+
+} else {
+
+    $("connection").textContent =
+        "독립 실행 · QR 인식 테스트 모드";
+
+    $("courseDate").textContent =
+        "테스트 모드에서는 출석이 저장되지 않습니다.";
+}
+
+async function loadCameras() {
+
+    try {
+
+        const cameras = await Html5Qrcode.getCameras();
+
+        const selected = $("cameraSelect").value;
+
+        $("cameraSelect").replaceChildren(
+            new Option("기본 카메라", "")
+        );
+
+        cameras.forEach((camera, i) => {
+
+            $("cameraSelect").add(
+                new Option(
+                    camera.label || "카메라 " + (i + 1),
+                    camera.id
+                )
+            );
+        });
+
+        if (
+            cameras.some(camera => camera.id === selected)
+        ) {
+            $("cameraSelect").value = selected;
+        }
+
+    } catch(e) {}
+}
 
 async function startScanner() {
 
     if (running) return;
 
-    startBtn.disabled = true;
+    $("startBtn").disabled = true;
+    $("cameraSelect").disabled = true;
+
+    try {
+
+        const AudioCtx =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (AudioCtx) {
+
+            audioContext =
+                audioContext || new AudioCtx();
+
+            await audioContext.resume();
+        }
+
+    } catch(e) {}
 
     try {
 
         if (!scanner) {
+
             scanner = new Html5Qrcode("reader");
         }
 
+        const cameraId = $("cameraSelect").value;
+
+        const cameraConfig = cameraId
+            ? { deviceId: { exact: cameraId } }
+            : { facingMode: "environment" };
+
         await scanner.start(
-            { facingMode: "environment" },
+            cameraConfig,
             {
                 fps: 10,
-                qrbox: { width: 220, height: 220 }
+                qrbox: (width, height) => {
+
+                    const size = Math.floor(
+                        Math.min(width, height) * 0.7
+                    );
+
+                    return {
+                        width: size,
+                        height: size
+                    };
+                }
             },
             onScanSuccess,
             () => {}
         );
 
         running = true;
-        stopBtn.disabled = false;
 
-        showResult("QR코드를 카메라에 비춰주세요.");
+        $("stopBtn").disabled = false;
 
-    } catch (error) {
+        clearStudent();
+
+        showResult("QR코드를 비춰주세요.");
+
+        loadCameras();
+
+    } catch(error) {
 
         showResult(
             "카메라 실행 오류: " + error,
             "error"
         );
 
-        startBtn.disabled = false;
+        $("startBtn").disabled = false;
+        $("cameraSelect").disabled = false;
     }
 }
 
@@ -315,75 +793,91 @@ async function stopScanner() {
 
     if (!scanner || !running) return;
 
-    stopBtn.disabled = true;
+    $("stopBtn").disabled = true;
 
     try {
 
         await scanner.stop();
+
         scanner.clear();
 
         running = false;
-        startBtn.disabled = false;
 
-        showResult("카메라가 중지되었습니다.");
+        $("startBtn").disabled = false;
+        $("cameraSelect").disabled = false;
 
-    } catch (error) {
+    } catch(error) {
 
-        showResult("오류: " + error, "error");
-        stopBtn.disabled = false;
+        showResult(
+            "카메라 중지 오류: " + error,
+            "error"
+        );
+
+        $("stopBtn").disabled = false;
     }
 }
 
-function onScanSuccess(decodedText) {
+function onScanSuccess(token) {
 
     if (scanBusy) return;
 
-    scanBusy = true;
+    const now = Date.now();
+
+    if (
+        token === lastToken &&
+        now - lastScanTime < 5000
+    ) return;
+
+    lastToken = token;
+    lastScanTime = now;
+
+    clearStudent();
 
     if (!linked) {
 
         showResult(
-            "QR코드 인식 성공\n테스트 모드: 출석 미등록",
+            "QR 인식 성공\n테스트 모드 · 출석 미등록",
             "success"
         );
 
-        setTimeout(() => {
-
-            scanBusy = false;
-
-            if (running) {
-                showResult("다음 QR코드를 비춰주세요.");
-            }
-
-        }, 1500);
+        playSound("success");
 
         return;
     }
 
-    showResult("QR 인식 성공\n출석 처리 요청 중...");
+    if (!connected) {
+
+        showResult(
+            "관리자 시스템 연결을 확인해주세요.",
+            "error"
+        );
+
+        return;
+    }
+
+    scanBusy = true;
+
+    showResult("출석 처리 중...");
 
     try {
 
-        window.opener.postMessage({
-            type: "KNU_QR_SCAN",
-            session: session,
-            token: decodedText
-        }, adminOrigin);
+        send("KNU_QR_SCAN", {token});
 
         pendingTimer = setTimeout(() => {
 
             showResult(
-                "관리자 시스템 응답 없음\n출석 현황을 확인해주세요.",
+                "응답 시간 초과\n출석 현황을 확인해주세요.",
                 "error"
             );
 
             scanBusy = false;
 
-        }, 15000);
+        }, 20000);
 
-    } catch (error) {
+    } catch(error) {
 
-        showResult("연결 오류: " + error, "error");
+        showResult("연결 오류", "error");
+
         scanBusy = false;
     }
 }
@@ -391,15 +885,15 @@ function onScanSuccess(decodedText) {
 async function closeScanner() {
 
     if (running) {
+
         await stopScanner();
     }
 
+    clearStudent();
+
     if (linked) {
 
-        window.opener.postMessage({
-            type: "KNU_SCANNER_CLOSED",
-            session: session
-        }, adminOrigin);
+        send("KNU_SCANNER_CLOSED");
 
         window.close();
 
