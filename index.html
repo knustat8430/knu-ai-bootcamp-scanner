@@ -8,7 +8,9 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -80,13 +82,24 @@ button:disabled {
     color: white;
 }
 
-#result {
-    margin-top: 20px;
+.close {
+    background: #475569;
+    color: white;
+}
+
+#connection, #result {
+    margin-bottom: 15px;
     padding: 15px;
     background: #e2e8f0;
     border-radius: 10px;
     text-align: center;
     overflow-wrap: anywhere;
+}
+
+#result {
+    margin-top: 20px;
+    font-weight: bold;
+    white-space: pre-line;
 }
 
 footer {
@@ -107,25 +120,32 @@ footer {
 </header>
 
 <main>
-    <div class="card">
+<div class="card">
 
-        <div id="reader"></div>
+    <div id="connection">연결 상태 확인 중</div>
 
-        <button id="startBtn" class="start"
-                onclick="startScanner()">
-            카메라 시작
-        </button>
+    <div id="reader"></div>
 
-        <button id="stopBtn" class="stop"
-                onclick="stopScanner()" disabled>
-            카메라 중지
-        </button>
+    <button id="startBtn" class="start"
+            onclick="startScanner()">
+        카메라 시작
+    </button>
 
-        <div id="result">
-            카메라 시작 버튼을 눌러주세요.
-        </div>
+    <button id="stopBtn" class="stop"
+            onclick="stopScanner()" disabled>
+        카메라 중지
+    </button>
 
+    <button class="close"
+            onclick="closeScanner()">
+        스캐너 종료
+    </button>
+
+    <div id="result">
+        카메라 시작 버튼을 눌러주세요.
     </div>
+
+</div>
 </main>
 
 <footer>
@@ -138,10 +158,120 @@ footer {
 let scanner = null;
 let running = false;
 let scanBusy = false;
+let pendingTimer = null;
 
 const result = document.getElementById("result");
+const connection = document.getElementById("connection");
 const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
+
+const params = new URLSearchParams(location.hash.slice(1));
+
+const requestedOrigin = params.get("origin") || "";
+const session = params.get("session") || "";
+
+let adminOrigin = "";
+
+try {
+    const u = new URL(requestedOrigin);
+
+    if (
+        u.protocol === "https:" &&
+        (
+            u.hostname === "script.google.com" ||
+            u.hostname === "script.googleusercontent.com" ||
+            u.hostname.endsWith(".googleusercontent.com") ||
+            u.hostname.endsWith("-script.googleusercontent.com")
+        )
+    ) {
+        adminOrigin = u.origin;
+    }
+} catch (e) {}
+
+const linked = Boolean(
+    window.opener && adminOrigin && session
+);
+
+function showResult(message, type = "normal") {
+
+    result.textContent = message;
+
+    const colors = {
+        normal: ["#e2e8f0", "#1e293b"],
+        success: ["#dcfce7", "#166534"],
+        warning: ["#fef3c7", "#92400e"],
+        error: ["#fee2e2", "#991b1b"]
+    };
+
+    const color = colors[type] || colors.normal;
+
+    result.style.background = color[0];
+    result.style.color = color[1];
+}
+
+if (linked) {
+
+    connection.textContent = "관리자 시스템 연결 확인 중";
+    connection.style.background = "#fef3c7";
+
+    window.opener.postMessage({
+        type: "KNU_SCANNER_READY",
+        session: session
+    }, adminOrigin);
+
+} else {
+
+    connection.textContent = "독립 실행 · QR 인식 테스트 모드";
+    connection.style.background = "#fef3c7";
+
+}
+
+window.addEventListener("message", function(event) {
+
+    if (!linked) return;
+    if (event.origin !== adminOrigin) return;
+    if (event.source !== window.opener) return;
+
+    const data = event.data;
+
+    if (!data || data.session !== session) return;
+
+    if (data.type === "KNU_SCANNER_ACK") {
+
+        connection.textContent = "관리자 시스템 연결 완료";
+        connection.style.background = "#dcfce7";
+        connection.style.color = "#166534";
+
+    }
+
+    if (data.type === "KNU_ATTENDANCE_RESULT") {
+
+        if (!scanBusy) return;
+
+        clearTimeout(pendingTimer);
+
+        const status = data.status === "success"
+            ? "success"
+            : data.status === "duplicate"
+                ? "warning"
+                : "error";
+
+        showResult(
+            String(data.message || "처리 결과 확인"),
+            status
+        );
+
+        setTimeout(() => {
+            scanBusy = false;
+
+            if (running) {
+                showResult("다음 QR코드를 비춰주세요.");
+            }
+
+        }, 2000);
+    }
+
+});
 
 async function startScanner() {
 
@@ -168,13 +298,14 @@ async function startScanner() {
         running = true;
         stopBtn.disabled = false;
 
-        result.textContent =
-            "QR코드를 카메라에 비춰주세요.";
+        showResult("QR코드를 카메라에 비춰주세요.");
 
     } catch (error) {
 
-        result.textContent =
-            "카메라 실행 오류: " + error;
+        showResult(
+            "카메라 실행 오류: " + error,
+            "error"
+        );
 
         startBtn.disabled = false;
     }
@@ -194,11 +325,11 @@ async function stopScanner() {
         running = false;
         startBtn.disabled = false;
 
-        result.textContent = "카메라가 중지되었습니다.";
+        showResult("카메라가 중지되었습니다.");
 
     } catch (error) {
 
-        result.textContent = "오류: " + error;
+        showResult("오류: " + error, "error");
         stopBtn.disabled = false;
     }
 }
@@ -209,29 +340,73 @@ function onScanSuccess(decodedText) {
 
     scanBusy = true;
 
-    result.textContent =
-        "QR코드 인식 성공";
+    if (!linked) {
 
-    result.style.background = "#dcfce7";
-    result.style.color = "#166534";
+        showResult(
+            "QR코드 인식 성공\n테스트 모드: 출석 미등록",
+            "success"
+        );
 
-    if (navigator.vibrate) {
-        navigator.vibrate(150);
+        setTimeout(() => {
+
+            scanBusy = false;
+
+            if (running) {
+                showResult("다음 QR코드를 비춰주세요.");
+            }
+
+        }, 1500);
+
+        return;
     }
 
-    setTimeout(() => {
+    showResult("QR 인식 성공\n출석 처리 요청 중...");
 
+    try {
+
+        window.opener.postMessage({
+            type: "KNU_QR_SCAN",
+            session: session,
+            token: decodedText
+        }, adminOrigin);
+
+        pendingTimer = setTimeout(() => {
+
+            showResult(
+                "관리자 시스템 응답 없음\n출석 현황을 확인해주세요.",
+                "error"
+            );
+
+            scanBusy = false;
+
+        }, 15000);
+
+    } catch (error) {
+
+        showResult("연결 오류: " + error, "error");
         scanBusy = false;
+    }
+}
 
-        if (running) {
-            result.textContent =
-                "다음 QR코드를 비춰주세요.";
-        }
+async function closeScanner() {
 
-        result.style.background = "#e2e8f0";
-        result.style.color = "#1e293b";
+    if (running) {
+        await stopScanner();
+    }
 
-    }, 1500);
+    if (linked) {
+
+        window.opener.postMessage({
+            type: "KNU_SCANNER_CLOSED",
+            session: session
+        }, adminOrigin);
+
+        window.close();
+
+    } else {
+
+        showResult("스캐너가 종료되었습니다.");
+    }
 }
 
 </script>
