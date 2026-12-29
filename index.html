@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KNU AI부트캠프 QR 출석관리</title>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #003876;
+    color: white;
+    padding: 25px 15px;
+    text-align: center;
+    border-bottom: 5px solid #F58220;
+}
+
+header h1 {
+    font-size: 24px;
+    margin: 10px 0;
+}
+
+header p {
+    font-size: 14px;
+    margin: 5px;
+}
+
+main {
+    max-width: 550px;
+    margin: 20px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 15px #00000015;
+}
+
+#reader {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.start {
+    background: #003876;
+    color: white;
+}
+
+.stop {
+    background: #F58220;
+    color: white;
+}
+
+#result {
+    margin-top: 20px;
+    padding: 15px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <p>강원대학교</p>
+    <h1>AI부트캠프 QR 출석관리</h1>
+    <p>글로컬대학 30 교육과정 공유학과</p>
+</header>
+
+<main>
+    <div class="card">
+
+        <div id="reader"></div>
+
+        <button id="startBtn" class="start"
+                onclick="startScanner()">
+            카메라 시작
+        </button>
+
+        <button id="stopBtn" class="stop"
+                onclick="stopScanner()" disabled>
+            카메라 중지
+        </button>
+
+        <div id="result">
+            카메라 시작 버튼을 눌러주세요.
+        </div>
+
+    </div>
+</main>
+
+<footer>
+    KANGWON NATIONAL UNIVERSITY<br>
+    AI BOOTCAMP ATTENDANCE SYSTEM
+</footer>
+
+<script>
+
+let scanner = null;
+let running = false;
+let scanBusy = false;
+
+const result = document.getElementById("result");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+
+async function startScanner() {
+
+    if (running) return;
+
+    startBtn.disabled = true;
+
+    try {
+
+        if (!scanner) {
+            scanner = new Html5Qrcode("reader");
+        }
+
+        await scanner.start(
+            { facingMode: "environment" },
+            {
+                fps: 10,
+                qrbox: { width: 220, height: 220 }
+            },
+            onScanSuccess,
+            () => {}
+        );
+
+        running = true;
+        stopBtn.disabled = false;
+
+        result.textContent =
+            "QR코드를 카메라에 비춰주세요.";
+
+    } catch (error) {
+
+        result.textContent =
+            "카메라 실행 오류: " + error;
+
+        startBtn.disabled = false;
+    }
+}
+
+async function stopScanner() {
+
+    if (!scanner || !running) return;
+
+    stopBtn.disabled = true;
+
+    try {
+
+        await scanner.stop();
+        scanner.clear();
+
+        running = false;
+        startBtn.disabled = false;
+
+        result.textContent = "카메라가 중지되었습니다.";
+
+    } catch (error) {
+
+        result.textContent = "오류: " + error;
+        stopBtn.disabled = false;
+    }
+}
+
+function onScanSuccess(decodedText) {
+
+    if (scanBusy) return;
+
+    scanBusy = true;
+
+    result.textContent =
+        "QR코드 인식 성공";
+
+    result.style.background = "#dcfce7";
+    result.style.color = "#166534";
+
+    if (navigator.vibrate) {
+        navigator.vibrate(150);
+    }
+
+    setTimeout(() => {
+
+        scanBusy = false;
+
+        if (running) {
+            result.textContent =
+                "다음 QR코드를 비춰주세요.";
+        }
+
+        result.style.background = "#e2e8f0";
+        result.style.color = "#1e293b";
+
+    }, 1500);
+}
+
+</script>
+
+</body>
+</html>
